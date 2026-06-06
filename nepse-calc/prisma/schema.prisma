@@ -1,0 +1,82 @@
+// Prisma schema for NEPSE Calculator
+// datasource: PostgreSQL (Supabase). Run: npx prisma migrate dev
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+/// Charge rules live in the DB so the admin panel can edit them with no redeploy.
+/// One active row per rule type; keep history by adding new rows + an `active` flag.
+model ChargeConfig {
+  id                  String            @id @default(cuid())
+  label               String // e.g. "2025/26 post-2081 revision"
+  active              Boolean           @default(false)
+  minCommission       Decimal           @db.Decimal(12, 2)
+  sebonFeeRate        Decimal           @db.Decimal(8, 6) // 0.000150
+  dpCharge            Decimal           @db.Decimal(12, 2)
+  cgtIndividualLong   Decimal           @db.Decimal(5, 4) // 0.0500
+  cgtIndividualShort  Decimal           @db.Decimal(5, 4) // 0.0750
+  cgtInstitutional    Decimal           @db.Decimal(5, 4) // 0.1000
+  longTermHoldingDays Int               @default(365)
+  slabs               CommissionSlab[]
+  createdAt           DateTime          @default(now())
+  updatedAt           DateTime          @updatedAt
+}
+
+model CommissionSlab {
+  id        String       @id @default(cuid())
+  config    ChargeConfig @relation(fields: [configId], references: [id], onDelete: Cascade)
+  configId  String
+  /// inclusive upper bound in NPR; null = open-ended top slab
+  upTo      Decimal?     @db.Decimal(16, 2)
+  rate      Decimal      @db.Decimal(6, 5) // 0.00360
+  sortOrder Int
+
+  @@index([configId])
+}
+
+/// Clerk user id is the auth source of truth; we mirror it for relations.
+model User {
+  id        String     @id // Clerk user id
+  email     String?    @unique
+  createdAt DateTime   @default(now())
+  holdings  Holding[]
+  watchlist Watchlist?
+}
+
+model Holding {
+  id        String   @id @default(cuid())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String
+  symbol    String
+  shares    Int
+  avgBuy    Decimal  @db.Decimal(12, 2)
+  buyDate   DateTime?
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+model Watchlist {
+  id      String   @id @default(cuid())
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId  String   @unique
+  symbols String[]
+}
+
+/// Optional cache for live quotes to protect fragile upstream sources.
+model QuoteCache {
+  symbol      String   @id
+  name        String
+  sector      String?
+  lastPrice   Decimal  @db.Decimal(12, 2)
+  changePct   Decimal? @db.Decimal(8, 4)
+  volume      Int?
+  source      String
+  fetchedAt   DateTime @default(now())
+}

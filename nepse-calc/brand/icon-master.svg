@@ -1,0 +1,26 @@
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="NepCalc app icon">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#10243B"/>
+      <stop offset="1" stop-color="#0A1828"/>
+    </linearGradient>
+    <linearGradient id="em" x1="160" y1="380" x2="380" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#10B981"/>
+      <stop offset="1" stop-color="#34E0A0"/>
+    </linearGradient>
+  </defs>
+  <!-- rounded squircle base -->
+  <rect width="512" height="512" rx="116" fill="url(#bg)"/>
+  <!-- subtle top sheen -->
+  <rect width="512" height="256" rx="116" fill="#FFFFFF" opacity="0.03"/>
+  <!-- candlestick / ascending bars forming an upward peak -->
+  <g stroke="url(#em)" stroke-width="34" stroke-linecap="round">
+    <line x1="150" y1="372" x2="150" y2="300"/>
+    <line x1="226" y1="372" x2="226" y2="246"/>
+    <line x1="302" y1="372" x2="302" y2="200"/>
+    <line x1="378" y1="372" x2="378" y2="150"/>
+  </g>
+  <!-- ascending trend arrow tip -->
+  <path d="M150 296 L226 242 L302 196 L378 150" stroke="#EAFBF3" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity="0.9"/>
+  <path d="M344 150 L378 150 L378 184" stroke="#EAFBF3" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity="0.9"/>
+</svg>

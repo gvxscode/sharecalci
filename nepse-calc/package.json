@@ -1,0 +1,29 @@
+{
+  "name": "nepse-calc",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "test": "vitest run",
+    "db:push": "prisma db push",
+    "db:seed": "tsx prisma/seed.ts"
+  },
+  "dependencies": {
+    "next": "14.2.5",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "@prisma/client": "5.18.0",
+    "@clerk/nextjs": "5.2.0"
+  },
+  "devDependencies": {
+    "typescript": "5.5.4",
+    "@types/node": "20.14.0",
+    "@types/react": "18.3.3",
+    "prisma": "5.18.0",
+    "vitest": "2.0.5",
+    "tsx": "4.16.0"
+  }
+}

@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NepCalc — NEPSE Share Calculator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#070f1a; --bg2:#0a1828; --surface:rgba(255,255,255,.04); --surface-solid:#0f1f33;
+  --stroke:rgba(255,255,255,.08); --stroke-strong:rgba(255,255,255,.14);
+  --ink:#eef4fb; --ink-soft:#8aa0bb; --ink-faint:#5a6f8a;
+  --emerald:#10b981; --emerald-bright:#34e0a0; --emerald-soft:rgba(16,185,129,.14);
+  --red:#ff5e57; --red-soft:rgba(255,94,87,.13); --blue:#3b87f0;
+  --r:18px; --r-sm:12px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:'Plus Jakarta Sans',system-ui,sans-serif;
+  background:
+    radial-gradient(900px 500px at 85% -8%, rgba(16,185,129,.16), transparent 55%),
+    radial-gradient(700px 500px at 10% 110%, rgba(59,135,240,.10), transparent 55%),
+    var(--bg);
+  color:var(--ink); min-height:100vh; -webkit-font-smoothing:antialiased;
+  padding-bottom:88px;
+}
+.wrap{max-width:880px;margin:0 auto;padding:20px 18px 40px}
+
+/* nav */
+nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px;position:relative}
+.logo{display:flex;align-items:center;gap:11px;font-family:'Fraunces',serif;font-weight:700;font-size:22px;letter-spacing:-.02em}
+.logo .mark{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,#10243b,#0a1828);display:grid;place-items:center;border:1px solid var(--stroke)}
+.logo .mark svg{width:22px;height:22px}
+.logo b{color:var(--emerald);font-weight:700}
+.menu-btn{width:42px;height:42px;border-radius:12px;background:var(--surface);border:1px solid var(--stroke);color:var(--ink);font-size:18px;cursor:pointer;backdrop-filter:blur(12px);transition:.2s}
+.menu-btn:hover{background:rgba(255,255,255,.08);border-color:var(--stroke-strong)}
+.dropdown{position:absolute;top:52px;right:0;width:230px;background:var(--surface-solid);border:1px solid var(--stroke-strong);border-radius:16px;padding:8px;box-shadow:0 20px 50px rgba(0,0,0,.5);backdrop-filter:blur(20px);opacity:0;transform:translateY(-8px) scale(.97);pointer-events:none;transition:.18s cubic-bezier(.2,.8,.2,1);z-index:50}
+.dropdown.open{opacity:1;transform:none;pointer-events:auto}
+.dropdown button{width:100%;display:flex;align-items:center;gap:12px;background:none;border:0;color:var(--ink);padding:11px 12px;border-radius:10px;font-size:14.5px;font-weight:500;cursor:pointer;font-family:inherit;text-align:left;transition:.12s}
+.dropdown button:hover{background:rgba(255,255,255,.06)}
+.dropdown .ic{width:20px;text-align:center;color:var(--emerald-bright);font-size:15px}
+.dropdown .sep{height:1px;background:var(--stroke);margin:6px 4px}
+
+/* hero */
+.hero{margin-bottom:22px}
+.status{display:inline-flex;align-items:center;gap:8px;background:var(--emerald-soft);border:1px solid rgba(16,185,129,.25);color:var(--emerald-bright);padding:6px 13px;border-radius:100px;font-size:12.5px;font-weight:600;margin-bottom:16px}
+.status .dot{width:7px;height:7px;border-radius:50%;background:var(--emerald-bright);box-shadow:0 0 0 0 rgba(52,224,160,.6);animation:pulse 2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 7px rgba(52,224,160,0)}100%{box-shadow:0 0 0 0 rgba(52,224,160,0)}}
+.hero h1{font-family:'Fraunces',serif;font-size:clamp(30px,6vw,44px);line-height:1.04;letter-spacing:-.03em;font-weight:600;margin-bottom:10px}
+.hero h1 em{font-style:italic;color:var(--emerald-bright)}
+.hero p{color:var(--ink-soft);font-size:15.5px;max-width:46ch}
+
+/* market strip */
+.market{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:24px 0}
+.mcard{background:var(--surface);border:1px solid var(--stroke);border-radius:var(--r-sm);padding:14px 15px;backdrop-filter:blur(12px)}
+.mcard .lbl{font-size:11.5px;color:var(--ink-faint);font-weight:600;text-transform:uppercase;letter-spacing:.05em;margin-bottom:7px}
+.mcard .val{font-size:20px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.mcard .chg{font-size:12.5px;font-weight:600;margin-top:3px}
+.up{color:var(--emerald-bright)} .down{color:var(--red)}
+.mcard .val.empty{color:var(--ink-faint);font-size:14px;font-weight:500}
+
+/* quick actions */
+.qa{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px}
+.qcard{background:var(--surface);border:1px solid var(--stroke);border-radius:var(--r);padding:16px;cursor:pointer;transition:.22s cubic-bezier(.2,.8,.2,1);backdrop-filter:blur(12px);position:relative;overflow:hidden}
+.qcard:hover{transform:translateY(-3px);border-color:var(--stroke-strong);background:rgba(255,255,255,.07)}
+.qcard .qi{width:40px;height:40px;border-radius:11px;background:var(--emerald-soft);display:grid;place-items:center;font-size:19px;margin-bottom:11px;color:var(--emerald-bright)}
+.qcard.active .qi{background:linear-gradient(135deg,var(--emerald),var(--emerald-bright));color:#04221a}
+.qcard .qt{font-size:14px;font-weight:600}
+.qcard .qs{font-size:12px;color:var(--ink-faint);margin-top:2px}
+
+/* calculator */
+.calc{background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.02));border:1px solid var(--stroke);border-radius:24px;padding:6px;backdrop-filter:blur(20px);box-shadow:0 24px 60px rgba(0,0,0,.4)}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:rgba(0,0,0,.25);border-radius:14px;padding:5px;margin:10px}
+.tabs button{border:0;background:none;padding:12px;border-radius:10px;font-weight:600;font-size:14.5px;color:var(--ink-soft);cursor:pointer;font-family:inherit;transition:.2s}
+.tabs button[data-on="1"]{background:linear-gradient(135deg,var(--emerald),var(--emerald-bright));color:#04221a;box-shadow:0 6px 16px rgba(16,185,129,.3)}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:13px;padding:12px 14px}
+.field{display:flex;flex-direction:column;gap:7px}
+.field.full{grid-column:1/-1}
+.field label{font-size:12.5px;color:var(--ink-soft);font-weight:600}
+.field .in{position:relative}
+.field .pre{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--ink-faint);font-size:14px;font-weight:600;pointer-events:none}
+.field input,.field select{width:100%;background:rgba(0,0,0,.28);border:1px solid var(--stroke);border-radius:12px;padding:13px 14px;color:var(--ink);font-size:15.5px;font-family:inherit;font-weight:600;outline:none;transition:.18s;font-variant-numeric:tabular-nums}
+.field input.pad{padding-left:34px}
+.field input:focus,.field select:focus{border-color:var(--emerald);box-shadow:0 0 0 3px var(--emerald-soft);background:rgba(0,0,0,.4)}
+.field select{appearance:none;cursor:pointer}
+
+/* results */
+.results{padding:6px 14px 14px}
+.rgrid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:11px}
+.rcard{background:rgba(0,0,0,.22);border:1px solid var(--stroke);border-radius:14px;padding:14px 15px;animation:rise .5s cubic-bezier(.2,.8,.2,1) backwards}
+.rcard .rl{font-size:12px;color:var(--ink-soft);font-weight:600;margin-bottom:6px}
+.rcard .rv{font-size:21px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.rcard.hero-r{grid-column:1/-1;background:linear-gradient(135deg,var(--emerald-soft),rgba(16,185,129,.05));border-color:rgba(16,185,129,.3)}
+.rcard.hero-r .rv{font-size:30px;color:var(--emerald-bright)}
+.rcard.profit .rv{color:var(--emerald-bright)} .rcard.loss .rv{color:var(--red)}
+.rcard.profit{background:var(--emerald-soft);border-color:rgba(16,185,129,.28)}
+.rcard.loss{background:var(--red-soft);border-color:rgba(255,94,87,.28)}
+.breakdown{background:rgba(0,0,0,.18);border:1px solid var(--stroke);border-radius:14px;padding:6px 15px}
+.brow{display:flex;justify-content:space-between;padding:10px 0;font-size:13.5px;border-bottom:1px solid var(--stroke)}
+.brow:last-child{border:0}
+.brow span:first-child{color:var(--ink-soft)}
+.brow span:last-child{font-weight:600;font-variant-numeric:tabular-nums}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.disc{font-size:11.5px;color:var(--ink-faint);padding:14px;line-height:1.55;text-align:center}
+
+/* mobile bottom nav */
+.bottomnav{position:fixed;bottom:0;left:0;right:0;background:rgba(10,24,40,.85);backdrop-filter:blur(20px);border-top:1px solid var(--stroke);display:none;grid-template-columns:repeat(4,1fr);padding:8px 8px calc(8px + env(safe-area-inset-bottom));z-index:40}
+.bottomnav button{background:none;border:0;color:var(--ink-faint);display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;font-weight:600;padding:8px;cursor:pointer;font-family:inherit;transition:.15s}
+.bottomnav button.on{color:var(--emerald-bright)}
+.bottomnav button span{font-size:19px}
+
+/* toast */
+.toast{position:fixed;left:50%;bottom:104px;transform:translateX(-50%) translateY(20px);background:var(--surface-solid);border:1px solid var(--stroke-strong);color:var(--ink);padding:13px 20px;border-radius:13px;font-size:14px;font-weight:600;display:flex;align-items:center;gap:10px;box-shadow:0 16px 40px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:.28s cubic-bezier(.2,.8,.2,1);z-index:100}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.toast .tc{color:var(--emerald-bright);font-size:16px}
+
+@media(max-width:680px){
+  .market{grid-template-columns:repeat(2,1fr)}
+  .qa{grid-template-columns:repeat(2,1fr)}
+  .fields,.rgrid{grid-template-columns:1fr}
+  .bottomnav{display:grid}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <div class="logo">
+      <span class="mark">
+        <svg viewBox="0 0 512 512" fill="none"><g stroke="#34e0a0" stroke-width="40" stroke-linecap="round"><line x1="150" y1="372" x2="150" y2="300"/><line x1="226" y1="372" x2="226" y2="246"/><line x1="302" y1="372" x2="302" y2="200"/><line x1="378" y1="372" x2="378" y2="150"/></g><path d="M150 296 L226 242 L302 196 L378 150 M344 150 L378 150 L378 184" stroke="#EAFBF3" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+      </span>
+      Nep<b>Calc</b>
+    </div>
+    <button class="menu-btn" id="menuBtn" aria-label="Menu">⋯</button>
+    <div class="dropdown" id="dropdown">
+      <button onclick="shareApp()"><span class="ic">↗</span> Share App</button>
+      <button onclick="toast('Thanks! Redirecting to store…')"><span class="ic">★</span> Rate App</button>
+      <div class="sep"></div>
+      <button onclick="toast('NepCalc v1.0 — built for NEPSE')"><span class="ic">ⓘ</span> About</button>
+      <button onclick="toast('Support: kumargaurav31194@gmail.com')"><span class="ic">✉</span> Contact Support</button>
+    </div>
+  </nav>
+
+  <div class="hero">
+    <span class="status"><span class="dot"></span> Market data: connect a source</span>
+    <h1>Know your <em>real</em> number<br>before you trade.</h1>
+    <p>Broker commission, SEBON fee, DP charge, capital gains tax, ROI and break-even — calculated instantly on live NEPSE rates.</p>
+  </div>
+
+  <div class="market">
+    <div class="mcard"><div class="lbl">NEPSE Index</div><div class="val empty">— connect —</div></div>
+    <div class="mcard"><div class="lbl">Turnover</div><div class="val empty">— connect —</div></div>
+    <div class="mcard"><div class="lbl">Top Gainer</div><div class="val empty">— connect —</div></div>
+    <div class="mcard"><div class="lbl">Top Loser</div><div class="val empty">— connect —</div></div>
+  </div>
+
+  <div class="qa">
+    <div class="qcard active" data-mode="sell" onclick="setMode('sell')"><div class="qi">↓</div><div class="qt">Sell</div><div class="qs">Profit & tax</div></div>
+    <div class="qcard" data-mode="buy" onclick="setMode('buy')"><div class="qi">↑</div><div class="qt">Buy</div><div class="qs">True cost</div></div>
+    <div class="qcard" onclick="toast('Portfolio — coming soon')"><div class="qi">▦</div><div class="qt">Portfolio</div><div class="qs">Holdings</div></div>
+    <div class="qcard" onclick="toast('IPO calculator — coming soon')"><div class="qi">◎</div><div class="qt">IPO</div><div class="qs">Allotment</div></div>
+  </div>
+
+  <div class="calc">
+    <div class="tabs">
+      <button data-on="1" id="tabSell" onclick="setMode('sell')">Sell Calculator</button>
+      <button data-on="0" id="tabBuy" onclick="setMode('buy')">Buy Calculator</button>
+    </div>
+    <div class="fields">
+      <div class="field full"><label>Company Symbol</label><div class="in"><input id="sym" placeholder="e.g. NABIL" oninput="this.value=this.value.toUpperCase();calc()"></div></div>
+      <div class="field"><label>Quantity (kitta)</label><div class="in"><input id="qty" value="100" inputmode="numeric" oninput="calc()"></div></div>
+      <div class="field"><label>Buy Price</label><div class="in"><span class="pre">Rs</span><input id="buy" class="pad" value="500" inputmode="decimal" oninput="calc()"></div></div>
+      <div class="field" id="fSell"><label>Sell Price</label><div class="in"><span class="pre">Rs</span><input id="sell" class="pad" value="600" inputmode="decimal" oninput="calc()"></div></div>
+      <div class="field" id="fHold"><label>Holding Period (days)</label><div class="in"><input id="hold" value="400" inputmode="numeric" oninput="calc()"></div></div>
+      <div class="field full" id="fInv"><label>Investor Type</label><div class="in"><select id="inv" onchange="calc()"><option value="individual">Individual</option><option value="institutional">Institutional</option></select></div></div>
+    </div>
+    <div class="results" id="results"></div>
+    <p class="disc">Reference only. Commission uses the post-2081 BS NEPSE slab. Verify current rates with your broker or SEBON before trading. Not financial advice.</p>
+  </div>
+</div>
+
+<div class="bottomnav">
+  <button class="on"><span>⌂</span>Home</button>
+  <button onclick="document.querySelector('.calc').scrollIntoView({behavior:'smooth'})"><span>=</span>Calculate</button>
+  <button onclick="toast('Portfolio — coming soon')"><span>▦</span>Portfolio</button>
+  <button onclick="shareApp()"><span>↗</span>Share</button>
+</div>
+
+<div class="toast" id="toast"><span class="tc">✓</span><span id="toastMsg"></span></div>
+
+<script>
+/* ---- charge engine (ported, integer-paisa, verified rates) ---- */
+const CFG={slabs:[[500000,.0036],[2500000,.0033],[5000000,.0031],[10000000,.0027],[null,.0024]],min:10,sebon:.00015,dp:25,cgt:{lt:.05,st:.075,inst:.1},ltDays:365};
+const P=n=>Math.round(n*100),N=p=>Math.round(p)/100;
+const rate=a=>{for(const[u,r]of CFG.slabs)if(u===null||a<=u)return r;};
+const comm=a=>N(Math.max(P(a)*rate(a),P(CFG.min)));
+const npr=n=>"Rs "+n.toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
+
+function calcBuy(q,bp){const txn=N(P(bp)*q),c=comm(txn),s=N(P(txn)*CFG.sebon),ch=N(P(c)+P(s)+P(CFG.dp)),tot=N(P(txn)+P(ch));return{txn,c,s,dp:CFG.dp,ch,tot,cps:N(P(tot)/q)};}
+function calcSell(q,sp,bp,days,inv){
+  const gross=N(P(sp)*q),c=comm(gross),s=N(P(gross)*CFG.sebon);
+  let cgt=0,buyCost,gain=0;
+  const cr=inv==="institutional"?CFG.cgt.inst:days>CFG.ltDays?CFG.cgt.lt:CFG.cgt.st;
+  if(bp>0){const b=calcBuy(q,bp);buyCost=b.tot;const net=N(P(gross)-P(c)-P(s));gain=N(P(net)-P(buyCost));if(gain>0)cgt=N(P(gain)*cr);}
+  const ch=N(P(c)+P(s)+P(CFG.dp)+P(cgt)),netRec=N(P(gross)-P(ch));
+  let profit,roi;if(buyCost!==undefined){profit=N(P(netRec)-P(buyCost));roi=buyCost>0?N(profit/buyCost*10000)/100:0;}
+  return{gross,c,s,dp:CFG.dp,cgt,ch,netRec,buyCost,profit,roi};
+}
+
+/* ---- count-up animation ---- */
+function countUp(el,to,fmt){const dur=550,t0=performance.now();const from=0;
+  function step(t){const p=Math.min((t-t0)/dur,1);const e=1-Math.pow(1-p,3);el.textContent=fmt(from+(to-from)*e);if(p<1)requestAnimationFrame(step);}requestAnimationFrame(step);}
+
+let mode="sell";
+function setMode(m){mode=m;
+  tabSell.dataset.on=m==="sell"?1:0;tabBuy.dataset.on=m==="buy"?1:0;
+  document.querySelectorAll(".qcard[data-mode]").forEach(c=>c.classList.toggle("active",c.dataset.mode===m));
+  ["fSell","fHold","fInv"].forEach(id=>document.getElementById(id).style.display=m==="sell"?"flex":"none");
+  calc();
+}
+function card(label,val,cls=""){return `<div class="rcard ${cls}"><div class="rl">${label}</div><div class="rv">${val}</div></div>`;}
+function brow(l,v){return `<div class="brow"><span>${l}</span><span>${v}</span></div>`;}
+
+function calc(){
+  const q=+qty.value,bp=+buy.value,sp=+sell.value,days=+hold.value||0,inv=document.getElementById("inv").value;
+  const R=document.getElementById("results");
+  if(!q||q<=0){R.innerHTML="";return;}
+  if(mode==="buy"){
+    if(!bp||bp<=0){R.innerHTML="";return;}
+    const r=calcBuy(q,bp);
+    R.innerHTML=`<div class="rgrid">
+      ${card("Transaction Amount",npr(r.txn))}
+      ${card("Total Charges",npr(r.ch))}
+      <div class="rcard hero-r"><div class="rl">Total Cost</div><div class="rv" id="anim">Rs 0</div></div>
+      ${card("Cost Per Share",npr(r.cps))}
+      <div class="rcard"><div class="rl">Shares</div><div class="rv">${q.toLocaleString()}</div></div>
+    </div>
+    <div class="breakdown">${brow("Broker Commission",npr(r.c))}${brow("SEBON Fee (0.015%)",npr(r.s))}${brow("DP Charge",npr(r.dp))}</div>`;
+    stagger();countUp(document.getElementById("anim"),r.tot,npr);
+  }else{
+    if(!sp||sp<=0){R.innerHTML="";return;}
+    const r=calcSell(q,sp,bp,days,inv);
+    const hasPL=r.profit!==undefined;
+    const plCls=hasPL?(r.profit>=0?"profit":"loss"):"";
+    R.innerHTML=`<div class="rgrid">
+      ${card("Gross Sell Amount",npr(r.gross))}
+      ${card("Total Deductions",npr(r.ch))}
+      <div class="rcard hero-r"><div class="rl">Net Receivable</div><div class="rv" id="anim">Rs 0</div></div>
+      ${hasPL?card(r.profit>=0?"Net Profit":"Net Loss",npr(Math.abs(r.profit)),plCls):""}
+      ${hasPL?card("ROI",(r.roi>=0?"+":"")+r.roi.toFixed(2)+"%",plCls):""}
+    </div>
+    <div class="breakdown">${brow("Broker Commission",npr(r.c))}${brow("SEBON Fee (0.015%)",npr(r.s))}${brow("DP Charge",npr(r.dp))}${brow("Capital Gain Tax"+(days>CFG.ltDays&&inv==="individual"?" (5% LT)":inv==="institutional"?" (10%)":" (7.5% ST)"),npr(r.cgt))}</div>`;
+    stagger();countUp(document.getElementById("anim"),r.netRec,npr);
+  }
+}
+function stagger(){document.querySelectorAll(".rcard").forEach((c,i)=>c.style.animationDelay=(i*55)+"ms");}
+
+/* ---- share + toast ---- */
+function toast(msg){const t=document.getElementById("toast");document.getElementById("toastMsg").textContent=msg;t.classList.add("show");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("show"),2600);}
+async function shareApp(){
+  dropdown.classList.remove("open");
+  const data={title:"NEPSE Share Calculator",text:"Calculate accurate NEPSE charges and profits instantly.",url:location.href};
+  if(navigator.share){try{await navigator.share(data);}catch(e){}}
+  else{try{await navigator.clipboard.writeText(data.url);toast("Link copied to clipboard");}catch(e){toast("Copy failed — "+data.url);}}
+}
+menuBtn.onclick=e=>{e.stopPropagation();dropdown.classList.toggle("open");};
+document.onclick=()=>dropdown.classList.remove("open");
+dropdown.onclick=e=>e.stopPropagation();
+
+calc();
+</script>
+</body>
+</html>
